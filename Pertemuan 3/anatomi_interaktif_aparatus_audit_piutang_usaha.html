@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aparatus Uji Substantif Saldo Piutang Usaha - PT Niaga Distribusi Utama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #060913;
+      --card-bg: #0f172a;
+      --card-border: #1e293b;
+      --cyan: #38bdf8;
+      --gold: #fbbf24;
+      --red: #f87171;
+      --green: #4ade80;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Blueprint Grid Background */
+    .blueprint-stage {
+      background-color: #090e1a;
+      background-image: 
+        radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Interactive Isometric Parts */
+    .iso-part {
+      cursor: pointer;
+      transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+    }
+
+    .iso-part:hover {
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.55));
+    }
+
+    .iso-part.active-part {
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.85));
+    }
+
+    .iso-part.active-part .part-outline {
+      stroke: #fbbf24 !important;
+      stroke-width: 2.5px !important;
+    }
+
+    /* Dynamic Mechanical Animations */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    .data-stream {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+
+    @keyframes pulseLaser {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.58; }
+    }
+
+    #laser-beam {
+      animation: pulseLaser 2.6s infinite ease-in-out;
+    }
+
+    @keyframes scanRing {
+      0% { transform: scale(0.92); opacity: 0.8; }
+      50% { transform: scale(1.04); opacity: 0.35; }
+      100% { transform: scale(0.92); opacity: 0.8; }
+    }
+
+    #laser-target-ring {
+      transform-origin: 480px 295px;
+      animation: scanRing 2.6s infinite ease-in-out;
+    }
+
+    #diverter-flap {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 280px 132px;
+    }
+
+    #gauge-needle {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 690px 145px;
+    }
+
+    .exploded #mod-cutoff { transform: translate(-22px, -18px); }
+    .exploded #mod-confirm { transform: translate(0px, -26px); }
+    .exploded #mod-allowance { transform: translate(24px, -16px); }
+    .exploded #mod-rights { transform: translate(-18px, 18px); }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6 flex flex-col items-center justify-center">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
+    
+    <!-- Header Bar -->
+    <header class="px-5 py-4 border-b border-slate-800 bg-slate-950/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+          <h1 class="font-mono-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400 uppercase">
+            Fig 16-NDU // Aparatus Uji Substantif Saldo Piutang Usaha
+          </h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Referensi Metodologi Audit Arens Bab 16 &bull; Entitas: PT Niaga Distribusi Utama (FY2023)</p>
+      </div>
+
+      <!-- Interactive Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-exploded" onclick="toggleExplodedView()" class="font-mono-tech text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span>Mode Exploded</span>
+        </button>
+
+        <button id="btn-audit-sim" onclick="toggleAuditMode()" class="font-mono-tech text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="lbl-audit-mode">Status: Audited (Post-AJE)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Quick Module Selector Pills (Mobile & Desktop Friendly) -->
+    <div class="px-5 py-2.5 bg-slate-900 border-b border-slate-800/80 flex items-center gap-2 overflow-x-auto">
+      <span class="font-mono-tech text-[11px] text-slate-500 uppercase tracking-wider shrink-0 mr-1">Inspeksi Modul:</span>
+      <button onclick="inspectModule('base')" id="pill-base" class="mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-amber-400/60 bg-amber-400/15 text-amber-300 shrink-0 transition">01. Baseplate Tie-In</button>
+      <button onclick="inspectModule('cutoff')" id="pill-cutoff" class="mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 shrink-0 transition">02. Katup Cutoff</button>
+      <button onclick="inspectModule('confirm')" id="pill-confirm" class="mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 shrink-0 transition">03. Probe SA 505</button>
+      <button onclick="inspectModule('allowance')" id="pill-allowance" class="mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 shrink-0 transition">04. Manometer NRV</button>
+      <button onclick="inspectModule('rights')" id="pill-rights" class="mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 shrink-0 transition">05. Kerah Fidusia</button>
+    </div>
+
+    <!-- Interactive Isometric Vector Stage -->
+    <div class="relative w-full blueprint-stage p-3 sm:p-6">
+      <svg id="rigSvg" viewBox="0 0 960 500" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="baseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="goldBrass" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="50%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+          <linearGradient id="cyanNeon" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="alertRed" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f87171"/>
+            <stop offset="100%" stop-color="#dc2626"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 1. BASEPLATE & WORKBENCH CHASSIS (Detail Tie-in & Aged Trial Balance) -->
+        <g id="mod-base" class="iso-part active-part" onclick="inspectModule('base')">
+          <polygon class="part-outline" points="480,55 880,245 480,435 80,245" fill="url(#baseGrad)" stroke="#475569" stroke-width="2"/>
+          <polygon points="80,245 480,435 480,460 80,270" fill="#090d16" stroke="#1e293b"/>
+          <polygon points="480,435 880,245 880,270 480,460" fill="#151e2e" stroke="#1e293b"/>
+
+          <!-- Calibration Rails & Animated Data Conduit -->
+          <line x1="200" y1="190" x2="600" y2="380" stroke="#334155" stroke-width="2"/>
+          <line x1="200" y1="190" x2="600" y2="380" stroke="#38bdf8" stroke-width="1.5" class="data-stream" opacity="0.6"/>
+          
+          <line x1="260" y1="160" x2="660" y2="350" stroke="#334155" stroke-width="2"/>
+          <line x1="260" y1="160" x2="660" y2="350" stroke="#fbbf24" stroke-width="1.5" class="data-stream" opacity="0.5"/>
+
+          <line x1="320" y1="130" x2="720" y2="320" stroke="#334155" stroke-dasharray="6,4" stroke-width="1.5"/>
+
+          <!-- Corner Bushings -->
+          <circle cx="105" cy="245" r="4.5" fill="#64748b"/>
+          <circle cx="855" cy="245" r="4.5" fill="#64748b"/>
+          <circle cx="480" cy="422" r="4.5" fill="#64748b"/>
+          <circle cx="480" cy="70" r="4.5" fill="#64748b"/>
+
+          <!-- Baseplate Label -->
+          <g transform="translate(550, 385)">
+            <rect x="0" y="0" width="165" height="32" rx="4" fill="#0f172a" stroke="#475569"/>
+            <text x="10" y="13" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" font-weight="bold">BASEPLATE: SCHEDULE B-4</text>
+            <text x="10" y="25" fill="#4ade80" font-family="JetBrains Mono" font-size="8">Tie-in GL 1120: Rp20,19M</text>
+          </g>
+        </g>
+
+        <!-- 2. PNEUMATIC CUTOFF SORTING GATE (Cutoff Verification: BL-1489 Threshold) -->
+        <g id="mod-cutoff" class="iso-part" onclick="inspectModule('cutoff')">
+          <polygon class="part-outline" points="250,210 280,195 280,105 250,120" fill="#475569" stroke="#1e293b"/>
+          <polygon class="part-outline" points="280,195 310,210 310,120 280,105" fill="#334155" stroke="#1e293b"/>
+          <polygon class="part-outline" points="250,120 280,105 310,120 280,135" fill="#64748b" stroke="#1e293b"/>
+
+          <!-- Animated Flow into Cutoff Gate -->
+          <path d="M 140,220 L 265,160" stroke="#f87171" stroke-width="2" class="data-stream" fill="none"/>
+
+          <!-- Diverter Flap Valve -->
+          <polygon id="diverter-flap" points="280,125 380,175 380,190 280,140" fill="url(#alertRed)" stroke="#991b1b" stroke-width="1.5"/>
+          <circle cx="280" cy="125" r="5" fill="#f1f5f9"/>
+
+          <!-- Marker Plate -->
+          <rect x="175" y="48" width="162" height="36" rx="4" fill="#0f172a" stroke="#f87171" stroke-width="1.2"/>
+          <text x="184" y="63" fill="#f87171" font-family="JetBrains Mono" font-size="9" font-weight="bold">GATE: CUTOFF BL-1489</text>
+          <text x="184" y="76" fill="#cbd5e1" font-family="JetBrains Mono" font-size="8">AJE-01 &amp; 02: -Rp45,75 Jt</text>
+        </g>
+
+        <!-- 3. OPTICAL CONFIRMATION LASER PROBE (Existence & Completeness: SA 505) -->
+        <g id="mod-confirm" class="iso-part" onclick="inspectModule('confirm')">
+          <polygon class="part-outline" points="460,190 490,175 490,75 460,90" fill="#475569" stroke="#1e293b"/>
+          <polygon class="part-outline" points="490,175 520,190 520,90 490,75" fill="#334155" stroke="#1e293b"/>
+          <polygon class="part-outline" points="460,90 490,75 520,90 490,105" fill="#94a3b8" stroke="#1e293b"/>
+
+          <!-- Laser Cone & Target Ring -->
+          <polygon id="laser-beam" points="490,95 415,295 545,295" fill="url(#cyanNeon)" opacity="0.35"/>
+          <ellipse id="laser-target-ring" cx="480" cy="295" rx="65" ry="17" fill="none" stroke="#38bdf8" stroke-dasharray="5,3" stroke-width="2"/>
+          <ellipse cx="480" cy="295" rx="28" ry="8" fill="rgba(56, 189, 248, 0.2)" stroke="#38bdf8" stroke-width="1"/>
+
+          <!-- Marker Plate -->
+          <rect x="415" y="22" width="152" height="36" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="424" y="37" fill="#38bdf8" font-family="JetBrains Mono" font-size="9" font-weight="bold">SA 505 OPTICAL PROBE</text>
+          <text x="424" y="50" fill="#cbd5e1" font-family="JetBrains Mono" font-size="8">50 Sampel / Retur AJE-03</text>
+        </g>
+
+        <!-- 4. HYDRAULIC PRESSURE RESERVOIR & DIAL GAUGE (Realizable Value SA 540) -->
+        <g id="mod-allowance" class="iso-part" onclick="inspectModule('allowance')">
+          <polygon class="part-outline" points="650,270 690,250 690,155 650,175" fill="#334155" stroke="#1e293b"/>
+          <polygon class="part-outline" points="690,250 730,270 730,175 690,155" fill="#1e293b" stroke="#1e293b"/>
+          <polygon class="part-outline" points="650,175 690,155 730,175 690,195" fill="#64748b" stroke="#1e293b"/>
+
+          <!-- Dial Face -->
+          <ellipse cx="690" cy="145" rx="38" ry="24" fill="#0f172a" stroke="url(#goldBrass)" stroke-width="2.5"/>
+          <path d="M 662,145 A 28,16 0 0,1 718,145" fill="none" stroke="#334155" stroke-width="2"/>
+          <line id="gauge-needle" x1="690" y1="145" x2="712" y2="132" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="690" cy="145" r="3.5" fill="#f8fafc"/>
+
+          <!-- Marker Plate -->
+          <rect x="625" y="72" width="162" height="36" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="1.2"/>
+          <text x="634" y="87" fill="#fbbf24" font-family="JetBrains Mono" font-size="9" font-weight="bold">NRV PRESSURE GAUGE</text>
+          <text x="634" y="100" fill="#fca5a5" font-family="JetBrains Mono" font-size="8">AJE-04: +Rp94.789.000</text>
+        </g>
+
+        <!-- 5. HEAVY FIDUCIARY RETENTION COLLAR (Rights & Collateral Pledging) -->
+        <g id="mod-rights" class="iso-part" onclick="inspectModule('rights')">
+          <polygon class="part-outline" points="340,300 380,280 420,300 380,320" fill="url(#goldBrass)" stroke="#78350f" stroke-width="1.5"/>
+          <polygon class="part-outline" points="340,300 380,320 380,335 340,315" fill="#92400e" stroke="#78350f"/>
+          <polygon class="part-outline" points="380,320 420,300 420,315 380,335" fill="#b45309" stroke="#78350f"/>
+          
+          <!-- Wire to Bank Anchor -->
+          <path d="M 380,330 Q 350,380 300,395" fill="none" stroke="#fbbf24" stroke-width="1.8" class="data-stream"/>
+          <rect x="210" y="382" width="168" height="32" rx="4" fill="#0f172a" stroke="#d97706" stroke-width="1.2"/>
+          <text x="219" y="396" fill="#fbbf24" font-family="JetBrains Mono" font-size="8.5" font-weight="bold">FIDUSIA MANDIRI: Rp5,0M</text>
+          <text x="219" y="408" fill="#cbd5e1" font-family="JetBrains Mono" font-size="7.5">Wajib Ungkap CALK No. 5</text>
+        </g>
+      </svg>
+
+      <div class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono-tech text-slate-400">
+        <span>[ KLIK KOMPONEN PADA DIAGRAM ATAU PILIH TAB DI ATAS UNTUK MEMBEDAH TEMUAN AUDIT ]</span>
+        <span class="text-sky-400">SA 500 &bull; SA 505 &bull; SA 540</span>
+      </div>
+    </div>
+
+    <!-- Live Telemetry & Interactive Audit Analysis Dashboard -->
+    <div class="border-t border-slate-800 bg-slate-950 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Live Balance Sheet Telemetry (5 cols) -->
+      <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-mono-tech text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Telemetri Neraca Saldo (KKP Induk B)
+            </h2>
+            <span id="telemetry-badge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              AUDITED
+            </span>
+          </div>
+
+          <div class="space-y-2.5 font-mono-tech text-xs">
+            <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+              <span class="text-slate-400">Saldo Bruto Klien:</span>
+              <span id="txt-gross-unadj" class="font-semibold text-slate-200">Rp20.196.800.000</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+              <span class="text-slate-400">Koreksi Pisah Batas &amp; Retur (AJE 1-3):</span>
+              <span id="txt-adj-net" class="font-semibold text-rose-400">(Rp60.753.000)</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+              <span class="text-slate-400">Saldo Akhir Piutang Bruto:</span>
+              <span id="txt-gross-adj" class="font-semibold text-sky-400">Rp20.136.047.000</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+              <span class="text-slate-400">Cadangan Kerugian Piutang:</span>
+              <span id="txt-allowance" class="font-semibold text-amber-400">(Rp1.334.789.000)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-700/80 flex justify-between items-center font-mono-tech">
+          <span class="text-xs font-semibold text-slate-300">Nilai Realisasi Bersih (NRV):</span>
+          <span id="txt-nrv" class="text-sm sm:text-base font-bold text-emerald-400">Rp18.801.258.000</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Detailed Component Inspection (7 cols) -->
+      <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 id="detail-title" class="font-mono-tech text-sm font-bold text-sky-400">
+              Komponen 01: Landasan Baseplate &amp; Rincian Umur
+            </h2>
+            <span id="detail-status" class="font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              VERIFIKASI TIE-IN OK
+            </span>
+          </div>
+
+          <!-- Audit Objective Tag -->
+          <div class="mb-3 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-slate-800/90 border border-slate-700 text-xs text-slate-300">
+            <span class="text-amber-400 font-semibold">Asersi &amp; Tujuan Audit:</span>
+            <span id="detail-objective">Kesesuaian Rincian (Detail Tie-in)</span>
+          </div>
+
+          <!-- Detailed Narrative -->
+          <div id="detail-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/60 border border-slate-800/90 rounded-lg p-3.5">
+            Memverifikasi <em>footing</em> vertikal dan <em>cross-footing</em> Buku Pembantu Piutang / Daftar Umur (Schedule B-4) terhadap saldo akun 1120 di Buku Besar. Terbukti cocok secara matematis pada angka <strong>Rp20.196.800.000</strong> sebelum penyesuaian audit.
+          </div>
+        </div>
+
+        <!-- Jurnal Penyesuaian (AJE) Box -->
+        <div id="aje-box" class="mt-4 bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono-tech text-xs">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Dampak Kertas Kerja &amp; Jurnal Penyesuaian:</div>
+          <div id="detail-aje" class="text-slate-300">Tidak ada jurnal koreksi pada tahap tie-in awal; seluruh saldo sub-ledger rekonsiliasi 100% dengan Trial Balance klien.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let isExploded = false;
+    let isAudited = true;
+    let currentModule = 'base';
+
+    const auditData = {
+      base: {
+        title: "Komponen 01: Landasan Baseplate & Rincian Umur",
+        objective: "Kesesuaian Rincian (Detail Tie-in)",
+        status: "VERIFIKASI TIE-IN OK",
+        badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+        desc: "Memverifikasi <em>footing</em> vertikal dan <em>cross-footing</em> Buku Pembantu Piutang / Daftar Umur (Schedule B-4) terhadap saldo akun 1120 di Buku Besar. Terbukti cocok secara matematis pada angka <strong>Rp20.196.800.000</strong> sebelum penyesuaian audit.",
+        aje: "Tidak ada jurnal koreksi pada tahap tie-in awal; seluruh saldo sub-ledger rekonsiliasi 100% dengan Trial Balance klien."
+      },
+      cutoff: {
+        title: "Komponen 02: Katup Penyortir Pisah Batas (BL-1489)",
+        objective: "Pisah Batas (Cutoff) & Kelengkapan",
+        status: "KOREKSI AJE-01 & AJE-02",
+        badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+        desc: "Penyortiran dokumen pengiriman akhir tahun menunjukkan 2 penjualan <strong>FOB Destination</strong> (Atwater Brothers Rp26.003.000 & Adams Supply Rp38.500.000) barang baru tiba Januari 2024 namun dicatat di 2023. Sebaliknya, 1 penjualan <strong>FOB Shipping Point</strong> (CV Argonaut Rp18.750.000) keluar gudang 30/12/2023 belum dicatat.",
+        aje: "AJE-01: Dr. Penjualan Rp64.503.000 / Cr. Piutang Usaha Rp64.503.000 | AJE-02: Dr. Piutang Usaha Rp18.750.000 / Cr. Penjualan Rp18.750.000 (Netto: -Rp45.753.000)."
+      },
+      confirm: {
+        title: "Komponen 03: Sensor Optik Konfirmasi (SA 505)",
+        objective: "Keberadaan (Existence) & Akurasi",
+        status: "50 SAMPEL / KOREKSI AJE-03",
+        badgeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+        desc: "Konfirmasi positif mencakup 71,8% populasi piutang. Mengungkap retur fisik <strong>Zephyr Polymer</strong> senilai Rp15.000.000 yang belum dikreditkan klien, serta status pailit <strong>Christopher Sanitasi</strong> (Rp15.789.000). Selisih <strong>Brown & Phillips Corp</strong> Rp60.000.000 valid sebagai <em>timing difference</em> (BG kliring Jan 2024).",
+        aje: "AJE-03: Dr. Retur Penjualan Rp15.000.000 / Cr. Piutang Usaha Rp15.000.000 (Piutang Christopher Sanitasi masuk perhitungan cadangan kerugian 100%)."
+      },
+      allowance: {
+        title: "Komponen 04: Manometer Cadangan Kerugian (SA 540)",
+        objective: "Nilai Realisasi Bersih (Realizable Value)",
+        status: "UNDERSTATED Rp94.789.000",
+        badgeClass: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+        desc: "Rekomputasi matriks umur piutang auditan (termasuk pencadangan penuh debitur pailit Christopher Sanitasi Rp15.789.000) menghasilkan kebutuhan cadangan sebesar <strong>Rp1.334.789.000</strong>, sedangkan saldo cadangan per buku klien hanya <strong>Rp1.240.000.000</strong>.",
+        aje: "AJE-04: Dr. Beban Kerugian Piutang Rp94.789.000 / Cr. Cadangan Kerugian Piutang Rp94.789.000."
+      },
+      rights: {
+        title: "Komponen 05: Kerah Pengunci Beban Fidusia",
+        objective: "Hak (Rights) & Penyajian / Pengungkapan",
+        status: "WAJIB UNGKAP CALK NO. 5",
+        badgeClass: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+        desc: "Pemeriksaan notula rapat direksi 14 Agustus 2023 dan perjanjian fasilitas kredit membuktikan piutang usaha senilai <strong>Rp5.000.000.000</strong> telah diikat secara fidusia sebagai agunan Kredit Modal Kerja pada <strong>PT Bank Mandiri (Persero) Tbk</strong>.",
+        aje: "Tidak mengubah saldo nominal neraca, namun wajib diungkapkan secara eksplisit pada Catatan Atas Laporan Keuangan (CALK No. 5) sesuai SAK."
+      }
+    };
+
+    function inspectModule(key) {
+      currentModule = key;
+
+      // Update SVG active highlights
+      document.querySelectorAll('.iso-part').forEach(el => el.classList.remove('active-part'));
+      const activeEl = document.getElementById('mod-' + key);
+      if (activeEl) activeEl.classList.add('active-part');
+
+      // Update Pill Tabs
+      document.querySelectorAll('.mod-pill').forEach(btn => {
+        btn.className = "mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500 shrink-0 transition";
+      });
+      const activePill = document.getElementById('pill-' + key);
+      if (activePill) {
+        activePill.className = "mod-pill font-mono-tech text-xs px-3 py-1 rounded-full border border-amber-400/60 bg-amber-400/15 text-amber-300 font-semibold shrink-0 transition";
+      }
+
+      // Animate Mechanical Parts subtly based on inspection
+      const flap = document.getElementById('diverter-flap');
+      const needle = document.getElementById('gauge-needle');
+      if (flap) {
+        flap.style.transform = key === 'cutoff' ? 'rotate(-14deg)' : 'rotate(0deg)';
+      }
+      if (needle && isAudited) {
+        needle.style.transform = key === 'allowance' ? 'rotate(18deg)' : 'rotate(0deg)';
+      }
+
+      // Populate Inspection Panel
+      const data = auditData[key];
+      if (data) {
+        document.getElementById('detail-title').innerText = data.title;
+        document.getElementById('detail-objective').innerText = data.objective;
+        const statusEl = document.getElementById('detail-status');
+        statusEl.innerText = data.status;
+        statusEl.className = `font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-md border ${data.badgeClass}`;
+        document.getElementById('detail-desc').innerHTML = data.desc;
+        document.getElementById('detail-aje').innerText = data.aje;
+      }
+    }
+
+    function toggleExplodedView() {
+      isExploded = !isExploded;
+      const svg = document.getElementById('rigSvg');
+      const btn = document.getElementById('btn-exploded');
+      if (isExploded) {
+        svg.classList.add('exploded');
+        btn.classList.add('border-sky-400', 'bg-sky-500/20', 'text-sky-300');
+      } else {
+        svg.classList.remove('exploded');
+        btn.classList.remove('border-sky-400', 'bg-sky-500/20', 'text-sky-300');
+      }
+    }
+
+    function toggleAuditMode() {
+      isAudited = !isAudited;
+      const lbl = document.getElementById('lbl-audit-mode');
+      const badge = document.getElementById('telemetry-badge');
+      const needle = document.getElementById('gauge-needle');
+      const flap = document.getElementById('diverter-flap');
+
+      if (isAudited) {
+        // Post-AJE Audited Figures
+        lbl.innerText = "Status: Audited (Post-AJE)";
+        badge.innerText = "AUDITED";
+        badge.className = "font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+        document.getElementById('txt-adj-net').innerText = "(Rp60.753.000)";
+        document.getElementById('txt-adj-net').className = "font-semibold text-rose-400";
+        document.getElementById('txt-gross-adj').innerText = "Rp20.136.047.000";
+        document.getElementById('txt-allowance').innerText = "(Rp1.334.789.000)";
+        document.getElementById('txt-nrv').innerText = "Rp18.801.258.000";
+        document.getElementById('txt-nrv').className = "text-sm sm:text-base font-bold text-emerald-400";
+        if (needle) needle.style.transform = "rotate(0deg)";
+        if (flap) flap.style.transform = "rotate(0deg)";
+      } else {
+        // Pre-AJE Unadjusted Client Figures
+        lbl.innerText = "Status: Unadjusted (Per Buku)";
+        badge.innerText = "UNADJUSTED";
+        badge.className = "font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30";
+        document.getElementById('txt-adj-net').innerText = "Rp0 (Belum Dikoreksi)";
+        document.getElementById('txt-adj-net').className = "font-semibold text-slate-400";
+        document.getElementById('txt-gross-adj').innerText = "Rp20.196.800.000";
+        document.getElementById('txt-allowance').innerText = "(Rp1.240.000.000)";
+        document.getElementById('txt-nrv').innerText = "Rp18.956.800.000";
+        document.getElementById('txt-nrv').className = "text-sm sm:text-base font-bold text-amber-400";
+        if (needle) needle.style.transform = "rotate(-32deg)";
+        if (flap) flap.style.transform = "rotate(12deg)";
+      }
+    }
+  </script>
+</body>
+</html>
